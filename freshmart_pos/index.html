@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshMart - POS System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles/styles.css">
+</head>
+<body>
+
+<!-- ============================================================
+     LOGIN SECTION
+     ============================================================ -->
+<section id="login_section">
+  <div class="login-wrap">
+
+    <div class="login-logo">
+      <img src="assets/logo.svg" alt="FreshMart Logo" class="login-logo-img">
+      <h1>FreshMart</h1>
+      <p>Grocery Point of Sale System</p>
+    </div>
+
+    <div class="login-card">
+      <div id="login_error" class="alert py-2 mb-3">
+        <i class="bi bi-shield-exclamation me-1"></i> Invalid username or password.
+      </div>
+
+      <div style="margin-bottom: 18px;">
+        <label class="lbl" for="login_username">Username</label>
+        <input type="text" id="login_username" class="login-inp" placeholder="Enter your username" autocomplete="off">
+      </div>
+
+      <div style="margin-bottom: 22px;">
+        <label class="lbl" for="login_password">Password</label>
+        <input type="password" id="login_password" class="login-inp" placeholder="Enter your password">
+      </div>
+
+      <button id="login_btn" class="btn-login">
+        <i class="bi bi-arrow-right-circle"></i> Sign In to POS
+      </button>
+    </div>
+
+    <p class="login-hint">Default credentials &nbsp;&mdash;&nbsp; <code>thushan</code> / <code>thushan123</code></p>
+
+  </div>
+</section>
+
+
+<!-- ============================================================
+     MAIN APPLICATION WRAPPER
+     ============================================================ -->
+<div id="app_wrapper">
+
+  <!-- ── NAVBAR ─────────────────────────────────────────── -->
+  <nav id="main_navbar">
+
+    <div class="nav-brand-area">
+      <button id="hamburger_btn" onclick="$('#sidebar').toggleClass('sidebar-open')">
+        <i class="bi bi-list" style="font-size: 1.2rem;"></i>
+      </button>
+      <img src="assets/logo.svg" alt="Logo" class="nav-logo">
+      <div class="nav-brand-text">
+        FreshMart
+        <small>Point of Sale</small>
+      </div>
+    </div>
+
+
+    <!-- Right: Clock, User, Logout --><!-- Right Side: Clock, User Profile, and Logout -->
+    <div class="nav-right ms-auto d-flex align-items-center">
+      <!-- Clock and Date Section -->
+      <div class="nav-time d-flex flex-column text-end me-3">
+        <strong id="nav_clock" style="line-height: 1.2;">--:--</strong>
+        <span id="nav_date" style="font-size: 0.85rem; opacity: 0.8;">Loading...</span>
+      </div>
+
+      <!-- User Profile Pill -->
+      <div class="nav-user-pill d-flex align-items-center bg-light rounded-pill px-3 py-1 me-3">
+        <div class="nav-avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2"
+             id="nav_avatar" style="width: 32px; height: 32px; font-weight: bold;">
+          A
+        </div>
+        <span id="navbar_username" class="fw-medium text-dark">admin</span>
+      </div>
+
+      <!-- Logout Button -->
+      <button id="logout_btn" class="btn btn-outline-danger btn-sm d-flex align-items-center gap-2">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </button>
+    </div>
+
+  </nav>
+
+
+  <!-- ── SIDEBAR ────────────────────────────────────────── -->
+  <aside id="sidebar">
+
+    <div class="sb-label">Overview</div>
+    <div class="sidebar-tab active-tab" id="tab_dashboard">
+      <div class="tab-icon"><i class="bi bi-grid-1x2-fill"></i></div>
+      Dashboard
+    </div>
+
+    <div class="sb-label">Management</div>
+    <div class="sidebar-tab" id="tab_customer">
+      <div class="tab-icon"><i class="bi bi-people-fill"></i></div>
+      Customers
+    </div>
+    <div class="sidebar-tab" id="tab_item">
+      <div class="tab-icon"><i class="bi bi-boxes"></i></div>
+      Inventory
+    </div>
+
+    <div class="sb-label">Transactions</div>
+    <div class="sidebar-tab" id="tab_order">
+      <div class="tab-icon"><i class="bi bi-cart-plus-fill"></i></div>
+      New Order
+    </div>
+    <div class="sidebar-tab" id="tab_order_history">
+      <div class="tab-icon"><i class="bi bi-receipt-cutoff"></i></div>
+      Order History
+    </div>
+
+    <div class="sb-divider"></div>
+
+    <div class="sidebar-tab tab-logout" id="tab_logout" onclick="$('#logout_btn').click()">
+      <div class="tab-icon"><i class="bi bi-box-arrow-left"></i></div>
+      Sign Out
+    </div>
+
+
+
+  </aside>
+
+
+  <!-- ============================================================
+       DASHBOARD SECTION
+       ============================================================ -->
+  <section id="dashboard_section" class="content-section">
+
+    <div class="pg-head">
+      <div class="pg-crumb">
+        <i class="bi bi-house-fill"></i>
+        <i class="bi bi-chevron-right"></i>
+        Dashboard
+      </div>
+      <h3>Dashboard</h3>
+      <p>Real-time overview of your grocery store</p>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card kc-g">
+        <div class="kpi-icon"><i class="bi bi-people-fill"></i></div>
+        <div class="kpi-value" id="dash_customer_count">0</div>
+        <div class="kpi-label">Total Customers</div>
+      </div>
+      <div class="kpi-card kc-b">
+        <div class="kpi-icon"><i class="bi bi-boxes"></i></div>
+        <div class="kpi-value" id="dash_item_count">0</div>
+        <div class="kpi-label">Items in Stock</div>
+      </div>
+      <div class="kpi-card kc-a">
+        <div class="kpi-icon"><i class="bi bi-bag-check-fill"></i></div>
+        <div class="kpi-value" id="dash_order_count">0</div>
+        <div class="kpi-label">Orders Today</div>
+      </div>
+      <div class="kpi-card kc-v">
+        <div class="kpi-icon"><i class="bi bi-currency-exchange"></i></div>
+        <div class="kpi-value" id="dash_revenue">0</div>
+        <div class="kpi-label">Revenue (Rs.)</div>
+      </div>
+    </div>
+
+    <!-- Recent Orders Table -->
+    <div class="s-card">
+      <div class="s-card-hd">
+        <div class="s-card-title">
+          <i class="bi bi-clock-history"></i> Recent Orders
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="pos-table">
+          <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Date &amp; Time</th>
+          </tr>
+          </thead>
+          <tbody id="dash_recent_orders">
+          <tr>
+            <td colspan="5" class="tbl-empty">No orders placed yet — open the register to start</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       CUSTOMER MANAGEMENT SECTION
+       ============================================================ -->
+  <section id="customer_section" class="content-section" style="display: none;">
+
+    <div class="pg-head">
+      <div class="pg-crumb">
+        <i class="bi bi-house-fill"></i>
+        <i class="bi bi-chevron-right"></i>
+        Customers
+      </div>
+      <h3>Customer Management</h3>
+      <p>Create, update and manage your customer database</p>
+    </div>
+
+    <!-- Customer Form -->
+    <div class="s-card">
+      <div class="s-card-hd">
+        <div class="s-card-title"><i class="bi bi-person-plus-fill"></i> Customer Details</div>
+      </div>
+      <div class="s-card-body">
+        <div class="row g-3">
+          <div class="col-md-2">
+            <label class="f-label">Customer ID</label>
+            <input type="text" id="cus_id_display" class="form-control" placeholder="Auto-generated" readonly>
+          </div>
+          <div class="col-md-3">
+            <label class="f-label">Full Name <span class="req">*</span></label>
+            <input type="text" id="cus_name" class="form-control" placeholder="e.g. Kamal Perera">
+            <div class="invalid-feedback">Min 3 letters — letters &amp; spaces only</div>
+          </div>
+          <div class="col-md-3">
+            <label class="f-label">Contact Number <span class="req">*</span></label>
+            <input type="tel" id="cus_contact" class="form-control" placeholder="07XXXXXXXX">
+            <div class="invalid-feedback">Valid 10-digit mobile starting with 07X</div>
+          </div>
+          <div class="col-md-4">
+            <label class="f-label">Address <span class="req">*</span></label>
+            <input type="text" id="cus_address" class="form-control" placeholder="No., Street, City">
+            <div class="invalid-feedback">Address cannot be empty</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4 flex-wrap">
+          <button id="cus_save_btn"   class="btn-p">  <i class="bi bi-floppy-fill"></i> Save</button>
+          <button id="cus_update_btn" class="btn-blue"><i class="bi bi-pencil-fill"></i> Update</button>
+          <button id="cus_reset_btn"  class="btn-sec"> <i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Customer Table -->
+    <div class="s-card">
+      <div class="s-card-hd">
+        <div class="s-card-title"><i class="bi bi-table"></i> Customer List</div>
+        <div class="srch-wrap" style="width: 230px;">
+          <i class="bi bi-search"></i>
+          <input type="search" id="cus_search" class="form-control"
+                 style="height: 36px; font-size: .8rem;"
+                 placeholder="Search by name, ID, contact...">
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="pos-table">
+          <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Contact</th>
+            <th>Address</th>
+            <th style="width: 90px;">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="customer_tbody">
+          <tr>
+            <td colspan="5" class="tbl-empty">No customers yet — use the form above to add one</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+      INVENTORY SECTION
+       ============================================================ -->
+  <section id="item_section" class="content-section" style="display: none;">
+
+    <div class="pg-head">
+      <div class="pg-crumb">
+        <i class="bi bi-house-fill"></i>
+        <i class="bi bi-chevron-right"></i>
+        Inventory
+      </div>
+      <h3>Item Management</h3>
+      <p>Manage grocery inventory, pricing and stock levels</p>
+    </div>
+
+    <!-- Item Form -->
+    <div class="s-card">
+      <div class="s-card-hd">
+        <div class="s-card-title"><i class="bi bi-plus-circle-fill"></i> Item Details</div>
+      </div>
+      <div class="s-card-body">
+        <div class="row g-3">
+          <div class="col-md-2">
+            <label class="f-label">Item Code <span class="req">*</span></label>
+            <div class="input-group">
+              <input type="text" id="item_id" class="form-control" placeholder="Auto-generated" readonly>
+            </div>
+            <div class="invalid-feedback">3–10 alphanumeric characters</div>
+          </div>
+          <div class="col-md-3">
+            <label class="f-label">Item Name <span class="req">*</span></label>
+            <input type="text" id="item_name" class="form-control" placeholder="e.g. Brown Sugar (1kg)">
+            <div class="invalid-feedback">Name cannot be empty</div>
+          </div>
+          <div class="col-md-2">
+            <label class="f-label">Category <span class="req">*</span></label>
+            <select id="item_category" class="form-select">
+              <option value="">— Select —</option>
+              <option>Grains</option>
+              <option>Sweeteners</option>
+              <option>Baking</option>
+              <option>Oils</option>
+              <option>Dairy</option>
+              <option>Pulses</option>
+              <option>Condiments</option>
+              <option>Beverages</option>
+              <option>Snacks</option>
+              <option>Cleaning</option>
+              <option>Other</option>
+            </select>
+            <div class="invalid-feedback">Select a category</div>
+          </div>
+          <div class="col-md-2">
+            <label class="f-label">Unit Price (Rs.) <span class="req">*</span></label>
+            <input type="number" id="item_price" class="form-control" placeholder="0.00" min="0.01" step="0.01">
+            <div class="invalid-feedback">Must be a positive number</div>
+          </div>
+          <div class="col-md-3">
+            <label class="f-label">Qty on Hand <span class="req">*</span></label>
+            <input type="number" id="item_qty" class="form-control" placeholder="0" min="1">
+            <div class="invalid-feedback">Must be a positive integer</div>
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4 flex-wrap">
+          <button id="item_save_btn"   class="btn-p">  <i class="bi bi-floppy-fill"></i> Save</button>
+          <button id="item_update_btn" class="btn-blue"><i class="bi bi-pencil-fill"></i> Update</button>
+          <button id="item_reset_btn"  class="btn-sec"> <i class="bi bi-arrow-counterclockwise"></i> Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Item Table -->
+    <div class="s-card">
+      <div class="s-card-hd">
+        <div class="s-card-title"><i class="bi bi-table"></i> Inventory List</div>
+        <div class="srch-wrap" style="width: 230px;">
+          <i class="bi bi-search"></i>
+          <input type="search" id="item_search" class="form-control"
+                 style="height: 36px; font-size: .8rem;"
+                 placeholder="Search items...">
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="pos-table">
+          <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Unit Price</th>
+            <th>Stock</th>
+            <th style="width: 90px;">Actions</th>
+          </tr>
+          </thead>
+          <tbody id="item_tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+
+  <!-- ============================================================
+       PLACE NEW ORDER SECTION
+       ============================================================ -->
+  <section id="order_section" class="content-section" style="display: none;">
+
+    <div class="pg-head">
+      <div class="pg-crumb">
+        <i class="bi bi-house-fill"></i>
+        <i class="bi bi-chevron-right"></i>
+        New Order
+      </div>
+      <h3>Place New Order</h3>
+      <p>Select a customer, add items to the cart and finalise the order</p>
+    </div>
+
+    <div class="row g-3">
+
+      <!-- Left Column: Customer + Add to Cart -->
+      <div class="col-lg-5">
+
+        <div class="s-card">
+          <div class="s-card-hd">
+            <div class="s-card-title"><i class="bi bi-person-check-fill"></i> Select Customer</div>
+          </div>
+          <div class="s-card-body">
+            <label class="f-label">Customer <span class="req">*</span></label>
+            <select id="order_customer_select" class="form-select">
+              <option value="">— Select Customer —</option>
+            </select>
+            <p style="margin: 10px 0 0; font-size: .73rem; color: var(--slate-400);">
+              Customer not found?
+              <span style="color: var(--green-600); cursor: pointer; font-weight: 700;"
+                    onclick="$('#tab_customer').click()">
+                Add new customer &rarr;
+              </span>
+            </p>
+          </div>
+        </div>
+
+        <div class="s-card">
+          <div class="s-card-hd">
+            <div class="s-card-title"><i class="bi bi-plus-square-fill"></i> Add to Cart</div>
+          </div>
+          <div class="s-card-body">
+            <div style="margin-bottom: 16px;">
+              <label class="f-label">Item</label>
+              <select id="order_item_select" class="form-select">
+                <option value="">— Select Item —</option>
+              </select>
+            </div>
+            <div style="margin-bottom: 18px;">
+              <label class="f-label">Quantity</label>
+              <input type="number" id="order_qty_input" class="form-control" value="1" min="1">
+            </div>
+            <button id="add_to_cart_btn" class="btn-cart">
+              <i class="bi bi-cart-plus-fill"></i> Add to Cart
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Cart -->
+      <div class="col-lg-7">
+        <div class="s-card" style="height: calc(100% - 20px);">
+          <div class="s-card-hd">
+            <div class="s-card-title"><i class="bi bi-cart3"></i> Shopping Cart</div>
+          </div>
+          <div class="table-responsive">
+            <table class="pos-table">
+              <thead>
+              <tr>
+                <th>Code</th>
+                <th>Item</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Subtotal</th>
+                <th></th>
+              </tr>
+              </thead>
+              <tbody id="cart_tbody">
+              <tr>
+                <td colspan="6" class="tbl-empty">Cart is empty — add items from the panel on the left</td>
+              </tr>
+              </tbody>
+              <tfoot>
+              <tr class="cart-total-row">
+                <td colspan="4"
+                    style="text-align: right; font-size: .7rem; letter-spacing: .6px;
+                             text-transform: uppercase; color: var(--slate-400);">
+                  Grand Total
+                </td>
+                <td colspan="2" id="order_grand_total">Rs. 0.00</td>
+              </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div style="padding: 18px 20px; border-top: 1px solid var(--border);
+                      display: flex; justify-content: flex-end; background: var(--slate-50);">
+            <button id="place_order_btn" class="btn-place">
+              <i class="bi bi-check-circle-fill"></i> Place Order
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- ============================================================
+       ORDER HISTORY SECTION
+       ============================================================ -->
+  <section id="order_history_section" class="content-section" style="display: none;">
+
+    <div class="pg-head">
+      <div class="pg-crumb">
+        <i class="bi bi-house-fill"></i>
+        <i class="bi bi-chevron-right"></i>
+        Order History
+      </div>
+      <h3>Order History</h3>
+      <p>All completed transactions — latest first</p>
+    </div>
+
+    <div class="s-card">
+      <div class="s-card-hd">
+        <div class="s-card-title"><i class="bi bi-receipt-cutoff"></i> All Orders</div>
+      </div>
+      <div class="table-responsive">
+        <table class="pos-table">
+          <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Cus. ID</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Date &amp; Time</th>
+            <th>Action</th>
+          </tr>
+          </thead>
+          <tbody id="order_history_tbody">
+          <tr>
+            <td colspan="7" class="tbl-empty">No orders placed yet</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section>
+
+</div>
+
+
+<!-- ============================================================
+     OPEN REGISTER MODAL
+     ============================================================ -->
+<div id="register_modal_overlay">
+  <div class="register-modal">
+
+    <div class="reg-modal-head">
+      <div>
+        <h4><i class="bi bi-cash-register me-2"></i>Open Register</h4>
+        <p>Start a new sale — quick customer &amp; order entry</p>
+      </div>
+      <button class="btn-modal-close" id="close_register_btn">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="reg-modal-body">
+      <div class="row g-3">
+        <div class="col-12">
+          <label class="f-label">Select Customer <span class="req">*</span></label>
+          <select id="reg_customer_select" class="form-select">
+            <option value="">— Choose a customer —</option>
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="f-label">Quick Note (optional)</label>
+          <input type="text" id="reg_note" class="form-control"
+                 placeholder="e.g. Walk-in customer, Table 4...">
+        </div>
+      </div>
+
+      <div style="margin-top: 18px; padding: 14px 16px;
+                  background: var(--green-50); border: 1px solid var(--green-100);
+                  border-radius: var(--r-md);">
+        <p style="margin: 0; font-size: .8rem; color: var(--green-700);">
+          <i class="bi bi-info-circle-fill me-1"></i>
+          Clicking <strong>Open Register</strong> will navigate to the New Order screen
+          with the selected customer pre-filled.
+        </p>
+      </div>
+    </div>
+
+    <div class="reg-modal-actions">
+      <button class="btn-sec" id="close_register_btn2">
+        <i class="bi bi-x"></i> Cancel
+      </button>
+      <button class="btn-p" id="confirm_register_btn">
+        <i class="bi bi-cash-register"></i> Open Register
+      </button>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- ============================================================
+     SCRIPTS
+     ============================================================ -->
+
+<!-- Vendor Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Live Clock -->
+<script>
+  (function tickClock() {
+    const now  = new Date();
+    const time = now.toLocaleTimeString('en-LK', { hour: '2-digit', minute: '2-digit' });
+    const date = now.toLocaleDateString('en-LK', { weekday: 'short', day: 'numeric', month: 'short' });
+    $('#nav_clock').text(time);
+    $('#nav_date').text(date);
+    setTimeout(tickClock, 1000);
+  })();
+</script>
+
+<!-- Dashboard -->
+<script type="module">
+  import { getAllCustomers } from './model/CustomerModel.js';
+  import { getAllItems }     from './model/ItemModel.js';
+  import { getAllOrders }    from './model/OrderModel.js';
+
+  window.updateDashboard = () => {
+    const custs  = getAllCustomers();
+    const items  = getAllItems();
+    const orders = getAllOrders();
+
+    $('#dash_customer_count').text(custs.length);
+    $('#dash_item_count').text(items.length);
+    $('#dash_order_count').text(orders.length);
+
+    const revenue = orders.reduce((sum, o) => sum + o.grandTotal, 0);
+    $('#dash_revenue').text(revenue.toFixed(0));
+
+    const $tb = $('#dash_recent_orders').empty();
+
+    if (!orders.length) {
+      $tb.append('<tr><td colspan="5" class="tbl-empty">No orders yet — open the register to start</td></tr>');
+    } else {
+      orders.slice(-5).reverse().forEach(o => {
+        const itemList = o.items.map(r => `${r.itemName} ×${r.qty}`).join(', ');
+        $tb.append(`
+          <tr>
+            <td><span class="pill pill-g">${o.orderId}</span></td>
+            <td><strong>${o.customerName}</strong></td>
+            <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;
+                       white-space: nowrap; color: var(--slate-500);">${itemList}</td>
+            <td style="font-weight: 700; color: var(--green-700);">Rs.&nbsp;${o.grandTotal.toFixed(2)}</td>
+            <td style="font-size: .75rem; color: var(--slate-400);">${o.date}</td>
+          </tr>
+        `);
+      });
+    }
+
+    // Populate register modal customer dropdown
+    const $rs = $('#reg_customer_select').empty().append('<option value="">— Choose a customer —</option>');
+    custs.forEach(c => $rs.append(`<option value="${c.id}">${c.id} — ${c.name}</option>`));
+  };
+
+  // Register modal logic
+  $('#open_register_btn').on('click', () => {
+    updateDashboard();
+    $('#register_modal_overlay').addClass('open');
+  });
+
+  $('#close_register_btn, #close_register_btn2').on('click', () => {
+    $('#register_modal_overlay').removeClass('open');
+  });
+
+  $('#register_modal_overlay').on('click', function (e) {
+    if ($(e.target).is(this)) $(this).removeClass('open');
+  });
+
+  $('#confirm_register_btn').on('click', () => {
+    const selectedCustomer = $('#reg_customer_select').val();
+    $('#register_modal_overlay').removeClass('open');
+
+    // Navigate to New Order section
+    $('.sidebar-tab').removeClass('active-tab');
+    $('#tab_order').addClass('active-tab');
+    $('.content-section').hide();
+    $('#order_section').show();
+
+    if (window.initOrderSection) {
+      window.initOrderSection();
+      if (selectedCustomer) {
+        setTimeout(() => $('#order_customer_select').val(selectedCustomer), 100);
+      }
+    }
+  });
+</script>
+
+<!-- Non-module Controllers -->
+<script src="controller/AuthController.js"></script>
+<script src="controller/SidebarController.js"></script>
+
+<!-- Module Controllers -->
+<script type="module" src="controller/CustomerController.js"></script>
+<script type="module" src="controller/ItemController.js"></script>
+<script type="module">
+  import { initOrderSection, loadOrderHistory } from './controller/OrderController.js';
+  window.initOrderSection = initOrderSection;
+  window.loadOrderHistory = loadOrderHistory;
+</script>
+
+</body>
+</html>
