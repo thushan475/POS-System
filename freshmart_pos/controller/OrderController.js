@@ -178,7 +178,7 @@ $(document).on('click', '.order-rollback-btn', function () {
     Swal.fire({
         title: 'Rollback Order?',
         html: `Order <strong>${orderId}</strong> cancel this order <br> Stock items restore .`,
-        icon: 'warning',
+        icon: 'warning',    
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#6c757d',

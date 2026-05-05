@@ -27,9 +27,10 @@ class Order {
 }
 
 // ---------- Generate Order ID ----------
+let orderCounter = 1;
+
 const generateOrderId = () => {
-    let num = order_db.length + 1;
-    return 'ORD-' + String(num).padStart(4, '0');
+    return 'ORD-' + String(orderCounter++).padStart(4, '0');
 };
 
 // ---------- Add Order ----------
